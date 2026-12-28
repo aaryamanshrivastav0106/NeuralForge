@@ -8,7 +8,16 @@
   <a href="PLAN.md">Architecture</a>
 </p>
 
-**Test an AI client before you install a model.** NeuralForge bundles a Rust CLI, a browser workbench and a loopback gateway. Start with the built-in echo provider, then point the same client at a local inference server. You choose where each request goes.
+**NeuralForge is a local AI workbench and LLM gateway written in Rust.** Use it to test an OpenAI-compatible client, measure local inference latency, or check the data behind an evaluation. The CLI and browser UI share one binary, configuration and report store.
+
+Start with the **offline mock** to test your integration without a model download or cloud account. When you have a compatible local server, switch from `mock` to `local` and keep the same client URL.
+
+| I want to… | Start here |
+| --- | --- |
+| Test a chat or embedding client | [Gateway endpoints and streaming](#local-llm-gateway) |
+| Find data problems or score predictions | [Four runnable examples](#analysis-examples) |
+| Measure latency and inspect failures | [Benchmarking and request history](#benchmarking-and-request-history) |
+| Run everything in my browser | [Launch the workbench](#quick-start) |
 
 ![A mock chat request and its response in the NeuralForge Playground](docs/playground.png)
 
@@ -25,25 +34,54 @@ cargo run --release --locked -- gui
 
 Open **http://127.0.0.1:8080/** and enter the session key printed in the terminal. In **Playground**, select `mock`, enter a message and press **Ctrl + Enter**. Stop the gateway with **Ctrl + C**.
 
-Prefer the terminal? These commands run independently of the web server.
+Prefer the terminal? Try the mock provider without starting the web server.
 
 ```sh
-cargo run --release -- gateway chat mock "Hello"
-cargo run --release -- gateway benchmark mock --runs 5
-cargo run --release -- analyze dataset examples/records.jsonl
+cargo run --release --locked -- gateway chat mock "Hello"
 ```
 
-The sample has four records. Look for one duplicate, one null label and a change in the type of `id`. Add `--save` to keep a report. Run `neuralforge reports` with the built binary to find its SHA-256 identifier.
+## Local LLM gateway
 
-## What you can do
+Point your client at `http://127.0.0.1:8080/v1` and use the private session key from the terminal. The gateway implements a subset of the OpenAI API. See the [Python SDK example](GUIDE.md#api-and-privacy) for a streaming request.
 
-| Workflow | Where to start |
+| Endpoint | Supported behavior |
 | --- | --- |
-| Exercise a client | Test model listing, chat, SSE streaming and single-string embeddings against the [local API](GUIDE.md#api-and-privacy). |
-| Connect a model | Set a trusted loopback port and model ID in **Providers**, then select the `local` alias. |
-| Inspect data | Find malformed JSON Lines, duplicate records, missing fields and type changes in **Workbench**. |
-| Compare outputs | Calculate exact-match scores, count repeated lines or measure cosine similarity between two vectors. |
-| Review a run | Open **Activity** to see timings, status and reported tokens. Export metadata as JSON. |
+| `GET /v1/models` | List configured aliases, including the built-in `mock`. |
+| `POST /v1/chat/completions` | Send text messages and receive JSON or a Server-Sent Events stream. |
+| `POST /v1/embeddings` | Generate a vector from one input string. |
+
+To use your own model, open **Providers**, enter the port of a trusted OpenAI-compatible server on `127.0.0.1` and its exact model ID, enable the provider and save. Check discovery, then choose `local` in **Playground**. [Configure via CLI →](GUIDE.md#local-provider)
+
+## Analysis examples
+
+These examples run offline from the repository root. In the GUI, open **Workbench** and use **Load example** to try the same types of analysis.
+
+| Analysis | Sample input | What to look for |
+| --- | --- | --- |
+| Dataset quality | [records.jsonl](examples/records.jsonl) | Four rows, one duplicate, one null label and a type change in `id`. Also detects malformed records and missing fields. |
+| Exact-match evaluation | [predictions.jsonl](examples/predictions.jsonl) | Two of three predictions match. Capitalization matters. |
+| Context inspection | [context.txt](examples/context.txt) | One repeated line. Counts whitespace-separated words, not model tokens. |
+| Embedding similarity | [vectors.json](examples/vectors.json) | Cosine similarity of 0.8 between two vectors. |
+
+```sh
+cargo run --release --locked -- analyze dataset examples/records.jsonl
+cargo run --release --locked -- analyze evaluation examples/predictions.jsonl
+cargo run --release --locked -- analyze context examples/context.txt
+cargo run --release --locked -- analyze embeddings examples/vectors.json
+```
+
+Append `--json` for compact machine-readable output or `--save` to keep a report. Run `cargo run --release --locked -- reports` to list saved SHA-256 identifiers. Pass an ID to the same command to verify and read the report.
+
+## Benchmarking and request history
+
+```sh
+cargo run --release --locked -- gateway benchmark mock --runs 5
+cargo run --release --locked -- gateway usage
+```
+
+The benchmark reports median and p95 latency for serial requests, including metadata writes. The mock measures local overhead. To measure inference, replace `mock` with `local` after configuring your model.
+
+Open **Activity** to review status codes, latency and provider-reported token counts, or export the history as JSON. Streaming latency measures time to response headers. It excludes the time to finish generating the answer.
 
 ## Scope of the preview
 
