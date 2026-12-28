@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>NeuralForge · Local workspace</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <aside>
+      <div class="brand">
+        <svg
+          width="33"
+          height="35"
+          viewBox="0 0 36 36"
+          fill="none"
+          stroke="#ada1ff"
+          stroke-width="5"
+        >
+          <path d="M4 30V7l20 22V6M12 30V17m20 12V6" /></svg
+        >NeuralForge
+      </div>
+      <nav></nav>
+      <div class="asidefoot">
+        <span class="dot"></span> Loopback only
+        <small>127.0.0.1 · v0.1.0</small>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <span>Workspace　/　<strong id="crumb">Connect</strong></span
+        ><button id="lock" class="plain" hidden>Lock workspace</button>
+      </header>
+      <div id="body">
+        <div id="login" class="card">
+          <div class="eyebrow">LOCAL GATEWAY</div>
+          <h1>Connect to NeuralForge</h1>
+          <p>
+            Paste the session key printed in your terminal, or use your
+            configured gateway key. It stays in this tab’s memory.
+          </p>
+          <form id="unlock">
+            <label
+              >Gateway key<input
+                id="key"
+                type="password"
+                autocomplete="off"
+                required
+                placeholder="Enter your private key" /></label
+            ><button>Connect →</button>
+          </form>
+        </div>
+        <section hidden id="studio">
+          <div class="title">
+            <div>
+              <h1 id="heading"></h1>
+              <p id="intro"></p>
+            </div>
+            <button id="refresh" class="plain">↻　Refresh</button>
+          </div>
+          <div id="play" class="page">
+            <div class="grid">
+              <div class="card">
+                <div class="row">
+                  <h2>Request</h2>
+                  <span class="tag">POST</span>
+                </div>
+                <label>Model<select id="route"></select></label>
+                <label
+                  >Operation<select id="operation">
+                    <option value="chat/completions">Chat completion</option>
+                    <option value="embeddings">Embedding</option>
+                  </select></label
+                >
+                <label
+                  >Input<textarea
+                    id="prompt"
+                    rows="7"
+                    placeholder="Write a prompt or paste text…"
+                  ></textarea>
+                </label>
+                <div class="row">
+                  <small>Ctrl + Enter to run</small
+                  ><button id="run">▷　Run request</button>
+                </div>
+              </div>
+              <div class="card output">
+                <div class="row">
+                  <h2>Response</h2>
+                  <button class="plain" id="copy">Copy</button>
+                </div>
+                <div id="blank">
+                  <svg
+                    viewBox="0 0 120 94"
+                    width="120"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path d="m60 7 47 24-47 24L13 31Z" fill="#e7e2ff" />
+                    <path
+                      d="m26 38-13 7 47 24 47-24-13-7M26 52l-13 7 47 24 47-24-13-7"
+                    />
+                    <path d="m49 31 11-6 11 6-11 6Z" fill="currentColor" />
+                  </svg>
+                  <h3>Ready for input</h3>
+                  <p>Run a request to see the result here.</p>
+                </div>
+                <pre id="answer"></pre>
+                <small id="timing"></small>
+              </div>
+            </div>
+            <div class="note" id="explain"></div>
+          </div>
+          <div id="tools" class="page" hidden>
+            <div class="grid">
+              <div class="card">
+                <label
+                  >Analysis<select id="kind">
+                    <option value="dataset">Dataset quality</option>
+                    <option value="context">Context & words</option>
+                    <option value="evaluation">Exact-match evaluation</option>
+                    <option value="embeddings">Vector similarity</option>
+                  </select></label
+                ><label
+                  >Source text<textarea id="source" rows="11"></textarea></label
+                ><label
+                  ><input type="checkbox" id="persist" /> Save report locally,
+                  including any word preview</label
+                >
+                <div class="row">
+                  <button class="plain" id="sample">Load example</button
+                  ><button id="analyze">Analyze →</button>
+                </div>
+              </div>
+              <div class="card">
+                <h2>Report</h2>
+                <label>Saved reports<select id="reports"></select></label>
+                <pre id="report">Choose an analysis and run it locally.</pre>
+              </div>
+            </div>
+          </div>
+          <div id="activity" class="page" hidden>
+            <div id="stats"></div>
+            <div class="card">
+              <div class="row">
+                <h2>Request history</h2>
+                <button class="plain" id="export">Export JSON</button>
+              </div>
+              <div class="table">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Route</th>
+                      <th>Operation</th>
+                      <th>Status</th>
+                      <th>Latency</th>
+                      <th>Tokens</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <p id="empty"></p>
+            </div>
+          </div>
+          <div id="settings" class="page" hidden>
+            <form id="save">
+              <div class="grid">
+                <div class="card">
+                  <h2>Local inference</h2>
+                  <p>
+                    Connect a trusted OpenAI-compatible server on 127.0.0.1.
+                  </p>
+                  <label
+                    ><input type="checkbox" id="enabled" /> Enable local
+                    alias</label
+                  ><label
+                    >Provider port<input
+                      type="number"
+                      min="1024"
+                      max="65535"
+                      id="port"
+                      required /></label
+                  ><label
+                    >Provider model ID<input
+                      id="model"
+                      maxlength="128"
+                      placeholder="Exact installed model name" /></label
+                  ><label
+                    >Timeout in seconds<input
+                      type="number"
+                      min="1"
+                      max="300"
+                      id="timeout"
+                      required /></label
+                  ><button class="plain" type="button" id="discover">
+                    Check saved provider
+                  </button>
+                  <pre id="found"></pre>
+                </div>
+                <div class="card">
+                  <h2>Preferences</h2>
+                  <label
+                    >Startup<select id="mode">
+                      <option value="both">Ask each time</option>
+                      <option value="cli">CLI</option>
+                      <option value="gui">GUI</option>
+                    </select></label
+                  ><label
+                    >Routing policy<select id="policy">
+                      <option value="local-only">Local only</option>
+                      <option value="free-only">Free only</option>
+                      <option value="allow-paid-fallback">
+                        Allow paid fallback
+                      </option>
+                    </select></label
+                  >
+                  <p>
+                    This build has no cloud routes. All policies stay on this
+                    computer.
+                  </p>
+                  <label
+                    >History limit (0 disables recording)<input
+                      type="number"
+                      id="history"
+                      min="0"
+                      max="1000"
+                      required /></label
+                  ><button>Save settings</button>
+                  <p id="saved"></p>
+                </div>
+              </div>
+            </form>
+          </div>
+        </section>
+        <div role="alert" hidden id="error"></div>
+      </div>
+    </main>
+  </body>
+</html>

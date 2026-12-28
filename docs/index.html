@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Run a local AI gateway, test chat clients and audit datasets with one Rust binary. Explore NeuralForge for Windows."
+    />
+    <title>NeuralForge — Local AI workbench</title>
+    <link rel="icon" href="coil.svg" />
+    <link rel="stylesheet" href="site.css" />
+    <script defer src="site.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav class="wrap">
+        <a class="logo" href="#top"
+          ><svg
+            width="34"
+            height="34"
+            viewBox="0 0 36 36"
+            fill="none"
+            stroke="#af9aff"
+            stroke-width="4"
+          >
+            <path d="M3 31V5l24 26V5M11 31v-9m23 9V5" /></svg
+          >NeuralForge</a
+        >
+        <div>
+          <a href="#tour">Tour</a><a href="#start">Install</a
+          ><a href="https://github.com/aaryamanshrivastav0106/NeuralForge"
+            >GitHub ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <main id="top">
+      <section class="wrap hero">
+        <div>
+          <div class="label">
+            <i></i> v0.1.0 &nbsp; / &nbsp; WINDOWS PREVIEW
+          </div>
+          <h1>Test your AI<br />stack <em>locally.</em></h1>
+          <p>
+            Try a chat client, inspect a dataset, or compare embeddings. One
+            Rust binary gives you a terminal, a browser workbench and a local
+            API.
+          </p>
+          <div class="actions">
+            <a class="cta" href="#start">Get started <span>↓</span></a
+            ><a
+              href="https://github.com/aaryamanshrivastav0106/NeuralForge/blob/main/GUIDE.md"
+              >Read the guide ↗</a
+            >
+          </div>
+        </div>
+        <div class="art">
+          <img src="coil.svg" alt="" width="610" height="545" />
+        </div>
+      </section>
+      <section class="wrap" id="tour">
+        <div class="label">01 &nbsp; / &nbsp; THE WORKBENCH</div>
+        <h2>From request to report.</h2>
+        <div class="showcase">
+          <div class="frame">
+            <img
+              src="playground.png"
+              alt="NeuralForge Playground showing a local mock response"
+              width="1366"
+              height="886"
+            />
+          </div>
+          <div class="steps">
+            <article>
+              <b>01</b>
+              <h3>Start with an echo</h3>
+              <p>
+                Use the offline mock to check requests and streaming before
+                downloading a model.
+              </p>
+            </article>
+            <article>
+              <b>02</b>
+              <h3>Connect a local model</h3>
+              <p>
+                Choose your server and model ID. Send chat or embedding requests
+                through a loopback API.
+              </p>
+            </article>
+            <article>
+              <b>03</b>
+              <h3>Review the run</h3>
+              <p>
+                Check latency, errors and reported token counts. Export metadata
+                without the messages.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section class="light" id="start">
+        <div class="wrap split">
+          <div>
+            <div class="label">02 &nbsp; / &nbsp; QUICK START</div>
+            <h2>Pick your <br />first run.</h2>
+            <p>
+              Install <a href="https://rustup.rs/">Rust</a>, then run the
+              commands in a terminal. The examples use local data and require no
+              provider account.
+            </p>
+            <div class="choices">
+              <button aria-pressed="true" data-mode="gui">Browser</button
+              ><button aria-pressed="false" data-mode="cli">CLI</button
+              ><button aria-pressed="false" data-mode="data">Dataset</button>
+            </div>
+          </div>
+          <div>
+            <div class="terminal">
+              <div class="bar">
+                <span>TERMINAL</span><button id="copy">Copy commands</button>
+              </div>
+              <pre><code id="commands">git clone https://github.com/aaryamanshrivastav0106/NeuralForge.git
+cd NeuralForge
+cargo run --release --locked -- gui</code></pre>
+            </div>
+            <p id="tip" aria-live="polite">
+              Open http://127.0.0.1:8080/ and enter the session key shown in
+              your terminal. Press Ctrl+C to stop.
+            </p>
+          </div>
+        </div>
+      </section>
+      <footer class="wrap">
+        <strong>NeuralForge</strong
+        ><a
+          href="https://github.com/aaryamanshrivastav0106/NeuralForge/blob/main/PLAN.md"
+          >Architecture ↗</a
+        ><a
+          href="https://github.com/aaryamanshrivastav0106/NeuralForge/blob/main/VERIFICATION.md"
+          >Test results ↗</a
+        >
+      </footer>
+    </main>
+  </body>
+</html>
