@@ -1,45 +1,63 @@
-# NeuralForge 0.1.0 · Windows preview
+# NeuralForge 0.4.0 · User Guide
 
-One Rust executable serves a browser workbench and an OpenAI-compatible subset. It also runs CLI operations without a server, Python or a cloud account. Build from the repository root with cargo build --release --locked. The tested target is x86-64 Windows.
+One Rust executable serves a 10-tab browser workbench (including a neural trainer and Ollama-compatible model runtime), a SafeTensors/GGUF weight inspector, and an OpenAI + Ollama-compatible gateway. It runs offline CLI operations without a server, Python, or cloud account. Build from the repository root with `cargo build --release --locked`. The primary tested target is x86-64 Windows.
 
 ## Start here
 
-Open PowerShell in target/release after building.
+Open PowerShell in `target/release` after building:
 
 ```powershell
 .\neuralforge.exe
 ```
 
-Select **2** for the GUI, **1** for CLI help, or **3** to keep choosing at launch. You can also run ` .\neuralforge.exe gui ` directly. Visit **http://127.0.0.1:8080/** in your browser and enter the session key printed in the terminal. Keep that terminal open. Ctrl+C stops the service. Use `gui --port 8081` if the port is busy. The printed address must match the browser address, including the port.
+Select **2** for the GUI, **1** for CLI help, or **3** to keep choosing at launch. You can also run `.\neuralforge.exe gui` directly. Visit **http://127.0.0.1:8080/** in your browser and enter the session key printed in the terminal. Keep that terminal open (`Ctrl+C` stops the service; use `gui --port 8081` if 8080 is busy).
 
-- **Playground** sends one text chat or embedding request. Start with mock. It echoes the last message or returns a normalized byte histogram for protocol tests. It does no language inference.
-- **Workbench** analyzes text locally. Choose an analysis and load an example. Saving is optional. A saved report can include field names and a short word preview. Open a saved report by its content hash to check integrity.
-- **Activity** shows retained request metadata, including errors after routing. Export saves JSON. Refresh to include other CLI activity. Streaming timings cover upstream startup only. Later stream failures and streamed token usage are not counted.
-- **Providers** configures a single trusted loopback inference server. Enter its port and exact installed model ID, enable it, save, then check discovery. Select the local alias in Playground. A successful discovery only confirms that the model list is available. The provider must support the requested operation.
+- **Playground**: Send chat completions or embeddings (`mock`, `local`, `backup`, `auto`, registered native models, or enabled cloud aliases). Expand **Request parameters** for streaming SSE, system prompt, temperature, and max tokens. Remote `https://` routes require confirmation in the browser.
+- **Models & Trainer**: Import local `.gguf` files (or pull `https://huggingface.co/.../*.gguf`), create custom system-prompt aliases, chat via the pure-Rust GGUF/TinyGPT runtime (`/api/chat`), or train `TinyGPT` / `MLP` neural nets directly in the browser with live Canvas loss curves.
+- **Workbench**: Search (`Ctrl+K`) and run all 37 local analyses on UTF-8 inputs up to 256 KiB, view charts/tables/curves, save content-addressed reports (word previews are stripped from context reports), and export JSON.
+- **Evaluations & Benchmarks**: Score 1–20 JSONL cases or time 1–20 serial requests against `mock` or enabled `local` (cloud targets are excluded from batch runs and benchmarks).
+- **Experiments**: Compare two saved reports with matching kind and engine version; matching `input_sha256` confirms identical input bytes.
+- **Diagnostics & Activity**: View CPU/OS info, test local discovery, inspect per-route latency/error/token summaries, export JSON, or clear history.
+- **Providers**: Configure a trusted `127.0.0.1` server, select startup mode and routing policy (`local-only`, `free-only`, `allow-paid-fallback`), and inspect the supported free/open provider directory and env variable names.
 
 ## CLI
 
-Run these examples from the binary folder. Use --json for compact command results, --quiet to suppress normal output, and --help at any level. Invalid arguments exit with 2, operating errors with 1. With no command in CI or a redirected input stream the program prints configuration.
+Use `--json` for compact output, `--quiet` to suppress normal output, and `--help` at any level. Invalid arguments exit with `2`, operating errors with `1`. With no command in CI or redirected stdin, the binary prints active config.
 
 ```powershell
 .\neuralforge.exe mode both
 .\neuralforge.exe config
+.\neuralforge.exe catalog
+.\neuralforge.exe doctor
+.\neuralforge.exe inspect .\model.safetensors
+.\neuralforge.exe inspect .\model.gguf
+.\neuralforge.exe analyze dataset .\examples\records.jsonl --save
+.\neuralforge.exe reports
+.\neuralforge.exe replay <REPORT_ID> .\examples\records.jsonl
+.\neuralforge.exe export <REPORT_ID>
+.\neuralforge.exe train gpt .\corpus.txt --steps 150 --save-as my-gpt
+.\neuralforge.exe train mlp .\data.jsonl --task classification --steps 150
+.\neuralforge.exe model import .\model.gguf --name llama-local
+.\neuralforge.exe model list
+.\neuralforge.exe model show llama-local
+.\neuralforge.exe model create llama-coder --from llama-local --system "You are a concise Rust assistant."
+.\neuralforge.exe run my-gpt "Hello"
+.\neuralforge.exe gateway providers
 .\neuralforge.exe gateway models
 .\neuralforge.exe gateway chat mock "Hello"
 .\neuralforge.exe gateway embed mock "Test input"
-.\neuralforge.exe gateway benchmark mock --runs 5
-.\neuralforge.exe --json gateway usage
-'{"expected":"yes","actual":"yes"}' | .\neuralforge.exe analyze evaluation - --save
-.\neuralforge.exe reports
-.\neuralforge.exe analyze dataset .\records.jsonl
-.\neuralforge.exe gateway serve --port 8080
+.\neuralforge.exe gateway evaluate mock .\examples\cases.jsonl --save
+.\neuralforge.exe gateway benchmark mock --runs 5 --save
+.\neuralforge.exe gateway stats
+.\neuralforge.exe gateway usage
+.\neuralforge.exe gateway clear-usage
 ```
 
-Use `reports ID` to verify and read an artifact. The 256 KiB UTF-8 analysis limit applies to files and stdin. Dataset input is JSON Lines with up to 64 distinct top-level keys. Evaluation compares expected and actual strings, ignoring invalid rows in the denominator. Context counts whitespace words, not model-specific tokens. Embeddings analysis takes a pair of vectors such as [[1,2],[3,4]]. The benchmark runs serial calls with a fixed prompt, includes metadata persistence and aborts on error. Do not put sensitive prompts in command arguments or shell history.
+All 37 tools are listed in [gui/catalog.json](gui/catalog.json) and by `neuralforge catalog`. Module-specific schemas and limits are documented in [RESEARCH.md](RESEARCH.md), [LAB.md](LAB.md), [INSPECT.md](INSPECT.md), and [BACKENDS.md](BACKENDS.md).
 
-### Local provider
+### Local, backup, and remote providers
 
-With a trusted OpenAI-compatible server already running, replace MODEL_ID with a real installed model. Stop a running NeuralForge instance before changing settings via CLI, then restart to reload. GUI changes take effect immediately in the serving process.
+`local-only` is the default policy. Stop CLI-modified state or let GUI changes apply immediately in the running process:
 
 ```powershell
 .\neuralforge.exe gateway local MODEL_ID --port 11434
@@ -50,11 +68,23 @@ With a trusted OpenAI-compatible server already running, replace MODEL_ID with a
 .\neuralforge.exe gateway disable
 ```
 
-Only mock and local are registered. The local adapter sends HTTP to 127.0.0.1 on the configured port under /v1. It does not forward the gateway key, follow redirects or use system proxies. Pick only a provider you trust to process data locally. A local relay could itself send data to a remote service. The three stored preferences local-only, free-only and allow-paid-fallback all restrict this preview to the same two routes. No cloud billing, automatic retries, third-party quotas or paid fallback are implemented.
+- **Local & Backup**: `local` targets `http://127.0.0.1:<port>/v1`. Set `NEURALFORGE_BACKUP_PORT` and `NEURALFORGE_BACKUP_MODEL` for a second loopback server (`backup`).
+- **Remote providers (opt-in via env vars only)**: `openrouter`, `groq`, `openai` (+ `NEURALFORGE_OPENAI_EMBEDDING`), `gemini` (+ `NEURALFORGE_GEMINI_EMBEDDING`), `mistral`, `cerebras`, `cohere`, `huggingface`, and `nvidia`. Each requires `NEURALFORGE_<PROVIDER>_KEY` and `NEURALFORGE_<PROVIDER>_MODEL`.
+- **Policy behavior**:
+  - `local-only`: Only `mock`, `local`, and `backup` are exposed.
+  - `free-only`: Adds OpenRouter models ending in `:free` (or providers explicitly tagged `NEURALFORGE_<PROVIDER>_FREE=1`).
+  - `allow-paid-fallback`: Exposes all configured cloud adapters.
+- **Chain routing (`auto`)**: Set `NEURALFORGE_CHAIN=local,backup,openrouter` (and optionally `NEURALFORGE_CHAIN_STRATEGY=round-robin` instead of `priority`). Only `auto` chat retries the next route, and only on upstream HTTP `429` or `503`. Timeouts (`504`) never replay.
+
+### Using Google Colab GPU models
+
+See [colab/NeuralForge_GPU_Server.ipynb](colab/NeuralForge_GPU_Server.ipynb) to launch an OpenAI-compatible `llama_cpp.server` on a Colab GPU and bridge its port to `127.0.0.1:11434` on Windows.
 
 ### API and privacy
 
-The public health and ready routes check the running gateway. Data routes require Authorization with a Bearer key. A random session key is created at interactive startup. Restart to rotate it. For automation supply NEURALFORGE_KEY in the environment using a secret manager, with 32–256 printable non-space ASCII characters. Replace the variable and restart to rotate. Quiet or redirected service startup requires this variable. All holders have administrative access, including changing the local destination. Do not share the key or expose the port.
+- **Auth & Sessions**: Public routes are `/`, `/app.js`, `/style.css`, `/health`, and `/ready`. All `/v1/*` and `/api/*` routes require `Authorization: Bearer <key>`. Interactive sessions rotate on restart and expire after 24 hours. Set `NEURALFORGE_KEY` (32–256 graphic ASCII chars) for headless/quiet startup. Optionally set `NEURALFORGE_INFERENCE_KEY` to grant `/v1/*`-only inference access without admin `/api/*` access.
+- **Boundaries**: `Host` and `Origin` must match the bound loopback address. POST `/v1/*` requires `application/json`. Request bodies cap at 1 MiB; upstream JSON/SSE responses cap at 8 MiB. Upstream redirects and system proxies are disabled; client gateway keys are never forwarded upstream.
+- **Data storage**: State lives in `NEURALFORGE_HOME` (or `~/.neuralforge`). `usage.json` stores route/status/latency/token counts without prompt or response text. Saved reports are plaintext JSON under `reports/`, strip `context` word previews, and reject common credential prefixes or active `NEURALFORGE_*_KEY` values.
 
 ```python
 import os
@@ -62,31 +92,29 @@ from openai import OpenAI
 
 client = OpenAI(base_url="http://127.0.0.1:8080/v1",
                 api_key=os.environ["NEURALFORGE_KEY"], max_retries=0)
-print(client.models.list())
+print([m.id for m in client.models.list()])
 for chunk in client.chat.completions.create(
-    model="mock", messages=[{"role":"user","content":"Hello"}], stream=True
+    model="mock", messages=[{"role": "user", "content": "Hello"}], stream=True
 ):
     print(chunk.choices[0].delta.content or "", end="")
-print(client.embeddings.create(model="mock", input="Hello").data[0].embedding)
+print(len(client.embeddings.create(model="mock", input="Hello").data[0].embedding))
 ```
-
-Supported endpoints are GET /v1/models, POST /v1/chat/completions and POST /v1/embeddings. Use text messages, one embedding string and a 1 MiB HTTP body limit. Local responses are capped at 8 MiB. Upstream SSE events pass through with the provider's original model ID. Tool calls, images, structured output and batches are unsupported. Extra request options may be ignored. API errors from framework limits may be plain text.
-
-State lives under the user profile in .neuralforge or NEURALFORGE_HOME. Version 1 config.json includes mode, policy, enabled, model, port, timeout (1–300 seconds), concurrency (1–16, change offline) and history (0–1000). Default concurrency is 4 and history is 100. Setting history to zero stops new writes and leaves old entries intact. usage.json contains metadata, not message text. Saved reports are plaintext and include the input SHA-256 hash. Protect the state directory. Back it up while stopped and restore to a separate directory with NEURALFORGE_HOME. No automatic artifact deletion. Logs and reports are local. No background service is installed.
 
 ## Build and verify
 
-Use a current Rust toolchain with rustfmt and Clippy. From the source directory run the following. Python dependencies are test-only. The browser test uses installed Microsoft Edge and an isolated temporary profile. No live model is contacted.
+From the repository root:
 
 ```powershell
 cargo fmt --check
-cargo clippy --all-targets -- -D warnings
+cargo clippy --all-targets --locked -- -D warnings
+node --check gui/app.js
 cargo test --locked
 cargo build --release --locked
 $env:NF_BIN = (Resolve-Path target/release/neuralforge.exe).Path
 python tests/cli_test.py
-python -m pip install openai==3.76.1 playwright==1.66.1
+python tests/contracts.py
+python tools/test_offline_ml.py
 python tests/integration.py
 ```
 
-On Linux and macOS the source build command is the same. Run ./target/release/neuralforge gui. Those targets have not been tested. To update, stop the server, back up state and replace the binary. See PLAN.md for trust boundaries and remaining milestones. Keep GUI and CLI behavior in shared Rust services. Extend fixture tests for new provider capabilities. A live local model and a completed security review are still needed before production use.
+See [CREDITS.md](CREDITS.md) for project inspirations and [VERIFICATION.md](VERIFICATION.md) for observed test scope and limitations.

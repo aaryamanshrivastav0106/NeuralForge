@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://aaryamanshrivastav0106.github.io/NeuralForge/sitemap.xml

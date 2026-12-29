@@ -5,24 +5,43 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Test streaming chat and embeddings, benchmark a local model, audit JSONL datasets and evaluate predictions with a Rust CLI and browser workbench."
+      content="NeuralForge is an open-source, pure-Rust AI/ML engineering workbench: Ollama-compatible GGUF inference runtime, TinyGPT and MLP neural network trainer, multi-provider free/local LLM gateway, SafeTensors/GGUF inspector, and 37 offline evaluation, safety, RAG, and model-ops tools."
     />
-    <title>NeuralForge — Local AI workbench and LLM gateway in Rust</title>
+    <meta
+      name="keywords"
+      content="NeuralForge, Rust AI workbench, local LLM gateway, Ollama compatible runtime, GGUF inference Rust, TinyGPT trainer, SafeTensors inspector, LLM evaluation, RAG evaluation, VRAM calculator, OpenAI compatible proxy"
+    />
+    <title>NeuralForge — Pure-Rust AI/ML Workbench, Neural Trainer &amp; Local LLM Runtime</title>
     <link rel="canonical" href="https://aaryamanshrivastav0106.github.io/NeuralForge/" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="NeuralForge — Local AI workbench and LLM gateway" />
-    <meta property="og:description" content="Test an OpenAI-compatible client with the offline mock, connect a local model or check your evaluation data. One Rust binary powers the CLI and browser UI." />
+    <meta property="og:title" content="NeuralForge — Pure-Rust AI/ML Workbench, Trainer &amp; Local LLM Runtime" />
+    <meta property="og:description" content="Train TinyGPT/MLP models, run GGUF inference via an Ollama &amp; OpenAI-compatible API, inspect SafeTensors/GGUF weights, and run 37 offline research tools from one Rust binary." />
     <meta property="og:url" content="https://aaryamanshrivastav0106.github.io/NeuralForge/" />
     <meta property="og:image" content="https://aaryamanshrivastav0106.github.io/NeuralForge/playground.png" />
-    <meta property="og:image:alt" content="NeuralForge Playground displaying a mock chat request and response" />
+    <meta property="og:image:alt" content="NeuralForge Playground displaying a local request and response" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="NeuralForge — Pure-Rust AI/ML Workbench &amp; Local LLM Runtime" />
+    <meta name="twitter:description" content="37 offline AI/ML tools, pure-Rust TinyGPT &amp; MLP trainer, GGUF inference engine, and local/free-tier LLM gateway in one executable." />
     <link rel="icon" href="coil.svg" />
     <link rel="stylesheet" href="site.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "NeuralForge",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Windows, Linux, macOS",
+        "softwareVersion": "0.4.0",
+        "url": "https://aaryamanshrivastav0106.github.io/NeuralForge/",
+        "codeRepository": "https://github.com/aaryamanshrivastav0106/NeuralForge",
+        "description": "Local-first AI/ML engineering workbench in Rust featuring an Ollama-compatible GGUF runtime, TinyGPT/MLP trainer, OpenAI-compatible multi-provider gateway, SafeTensors/GGUF inspector, and 37 offline analysis tools."
+      }
+    </script>
     <script defer src="site.js"></script>
   </head>
   <body>
     <header>
-      <nav class="wrap">
+      <nav class="wrap" aria-label="Primary">
         <a class="logo" href="#top"
           ><svg
             width="34"
@@ -31,15 +50,17 @@
             fill="none"
             stroke="#af9aff"
             stroke-width="4"
+            aria-hidden="true"
           >
             <path d="M3 31V5l24 26V5M11 31v-9m23 9V5" /></svg
           >NeuralForge</a
         >
         <div>
-          <a href="#tour">Tour</a><a href="#start">Install</a
-          ><a href="https://github.com/aaryamanshrivastav0106/NeuralForge"
-            >GitHub ↗</a
-          >
+          <a href="#pillars">Features</a>
+          <a href="#tools">37 Tools</a>
+          <a href="#tour">Workbench</a>
+          <a href="#start">Install</a>
+          <a href="https://github.com/aaryamanshrivastav0106/NeuralForge">GitHub ↗</a>
         </div>
       </nav>
     </header>
@@ -47,34 +68,102 @@
       <section class="wrap hero">
         <div>
           <div class="label">
-            <i></i> v0.1.0 &nbsp; / &nbsp; WINDOWS PREVIEW
+            <i></i> v0.4.0 &nbsp; / &nbsp; RUST WORKBENCH + RUNTIME
           </div>
-          <h1>Test your AI<br />stack <em>locally.</em></h1>
+          <h1>Train, inspect &amp; serve AI <em>locally.</em></h1>
           <p>
-            Try a chat client, inspect a dataset, or compare embeddings. One
-            Rust binary gives you a terminal, a browser workbench and a local
-            API.
+            One standalone Rust binary gives you a <strong>pure-Rust neural network trainer</strong>,
+            an <strong>Ollama-compatible GGUF runtime</strong>, a <strong>multi-provider OpenAI gateway</strong>,
+            and <strong>37 offline research tools</strong>—no Python runtime or cloud account required.
           </p>
           <div class="actions">
-            <a class="cta" href="#start">Get started <span>↓</span></a
-            ><a
-              href="https://github.com/aaryamanshrivastav0106/NeuralForge/blob/main/GUIDE.md"
-              >Read the guide ↗</a
-            >
+            <a class="cta" href="#start">Get started <span>↓</span></a>
+            <a href="#tools">Explore 37 tools</a>
+            <a href="https://github.com/aaryamanshrivastav0106/NeuralForge/blob/main/GUIDE.md">User guide ↗</a>
+            <a href="https://github.com/aaryamanshrivastav0106/NeuralForge/blob/main/CREDITS.md">Credits ↗</a>
+          </div>
+          <div class="hero-stats">
+            <div><strong>37</strong><span>Offline tools</span></div>
+            <div><strong>2</strong><span>Pure-Rust trainers</span></div>
+            <div><strong>GGUF + ST</strong><span>Binary inspectors</span></div>
+            <div><strong>11</strong><span>Gateway routes</span></div>
           </div>
         </div>
         <div class="art">
-          <img src="coil.svg" alt="" width="610" height="545" />
+          <img src="coil.svg" alt="NeuralForge geometric coil emblem" width="610" height="545" />
         </div>
       </section>
-      <section class="wrap" id="tour">
-        <div class="label">01 &nbsp; / &nbsp; THE WORKBENCH</div>
-        <h2>From request to report.</h2>
+
+      <section class="wrap section" id="pillars">
+        <div class="label">01 &nbsp; / &nbsp; CORE ENGINE</div>
+        <h2>Everything an AI/ML researcher needs in one binary.</h2>
+        <div class="pillar-grid">
+          <article class="pillar">
+            <b>RUNTIME</b>
+            <h3>Ollama-Compatible Local Engine</h3>
+            <p>
+              Register local <code>.gguf</code> models or trained checkpoints with <code>neuralforge model import</code>,
+              chat interactively via <code>neuralforge run</code>, and serve <code>/api/tags</code>, <code>/api/show</code>,
+              <code>/api/generate</code>, <code>/api/chat</code>, and <code>/api/embed</code>—implementing RMSNorm,
+              RoPE, GQA, SwiGLU, KV caching, and F16/BF16/Q8_0/Q4_0/Q4_K/Q6_K dequantization in pure Rust.
+            </p>
+          </article>
+          <article class="pillar">
+            <b>TRAINER</b>
+            <h3>TinyGPT &amp; MLP Neural Training</h3>
+            <p>
+              Train a causal Transformer (<code>TinyGPT</code>) on raw text or a multi-layer perceptron (<code>MLP</code>)
+              on JSONL tabular data with full analytical backpropagation, AdamW, gradient clipping, and cosine LR scheduling.
+              Save TinyGPT weights directly into the model registry and chat with them immediately.
+            </p>
+          </article>
+          <article class="pillar">
+            <b>GATEWAY</b>
+            <h3>Local &amp; Free-Tier LLM Router</h3>
+            <p>
+              Point OpenAI SDK clients at <code>http://127.0.0.1:8080/v1</code>. Start with offline <code>mock</code>,
+              attach <code>local</code> / <code>backup</code> servers (Ollama, llama.cpp, vLLM, or Colab), or opt into
+              OpenRouter <code>:free</code>, Groq, Gemini, Mistral, Cerebras, Cohere, Hugging Face Router, and NVIDIA NIM
+              with priority or round-robin <code>429</code>/<code>503</code> fallback.
+            </p>
+          </article>
+          <article class="pillar">
+            <b>RESEARCH</b>
+            <h3>37 Offline Analyzers &amp; Inspectors</h3>
+            <p>
+              Verify SafeTensors and GGUF layouts without loading tensors into RAM, check ECE calibration, ROC/PR curves,
+              exact McNemar’s test, BLEU/ROUGE, lexical RAG grounding, MinHash deduplication, train/eval contamination,
+              PII/prompt-injection risk, BM25 ranking, VRAM/LoRA/Chinchilla sizing, HPO studies, and span traces.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="wrap section" id="tools">
+        <div class="label">02 &nbsp; / &nbsp; BUILT-IN TOOLKIT</div>
+        <h2>37 offline tools, shared by CLI and browser UI.</h2>
+        <p class="section-lead">
+          Every analyzer runs offline up to 256 KiB, generates reproducible SHA-256 artifacts, and strips sensitive
+          payload previews before saving. Filter by category below:
+        </p>
+        <div class="tool-filters" role="group" aria-label="Filter tools by category">
+          <button class="filter active" data-cat="all">All (37)</button>
+          <button class="filter" data-cat="eval">Evaluation &amp; Stats (10)</button>
+          <button class="filter" data-cat="data">Data, RAG &amp; Safety (10)</button>
+          <button class="filter" data-cat="text">Text &amp; Vectors (8)</button>
+          <button class="filter" data-cat="ops">Model Ops &amp; Training (9)</button>
+        </div>
+        <div id="tool-grid" class="tool-grid"></div>
+      </section>
+
+      <section class="wrap section" id="tour">
+        <div class="label">03 &nbsp; / &nbsp; THE WORKBENCH</div>
+        <h2>From raw data to verified reports.</h2>
         <div class="showcase">
           <div class="frame">
             <img
               src="playground.png"
-              alt="NeuralForge Playground showing a local mock response"
+              alt="NeuralForge Playground showing a local request and response"
               width="1366"
               height="886"
             />
@@ -82,45 +171,44 @@
           <div class="steps">
             <article>
               <b>01</b>
-              <h3>Start with an echo</h3>
+              <h3>Train &amp; inspect</h3>
               <p>
-                Use the offline mock to check requests and streaming before
-                downloading a model.
+                Train TinyGPT/MLP models in the browser Studio, inspect SafeTensors/GGUF layouts, and size VRAM &amp; LoRA budgets before running jobs.
               </p>
             </article>
             <article>
               <b>02</b>
-              <h3>Connect a local model</h3>
+              <h3>Run locally or route free APIs</h3>
               <p>
-                Choose your server and model ID. Send chat or embedding requests
-                through a loopback API.
+                Chat with native GGUF models, connect local GPUs or Google Colab, or chain free-tier OpenAI-compatible endpoints under explicit policy rules.
               </p>
             </article>
             <article>
               <b>03</b>
-              <h3>Review the run</h3>
+              <h3>Audit &amp; reproduce</h3>
               <p>
-                Check latency, errors and reported token counts. Export metadata
-                without the messages.
+                Every report is content-addressed by SHA-256, stripped of private prompt text, and diffable side-by-side in Experiments.
               </p>
             </article>
           </div>
         </div>
       </section>
+
       <section class="light" id="start">
         <div class="wrap split">
           <div>
-            <div class="label">02 &nbsp; / &nbsp; QUICK START</div>
+            <div class="label">04 &nbsp; / &nbsp; QUICK START</div>
             <h2>Pick your <br />first run.</h2>
             <p>
-              Install <a href="https://rustup.rs/">Rust</a>, then run the
-              commands in a terminal. The examples use local data and require no
-              provider account.
+              Install <a href="https://rustup.rs/">Rust</a>, build once, and choose a workflow.
+              Local-only is always the default—no account or external runtime required.
             </p>
             <div class="choices">
-              <button aria-pressed="true" data-mode="gui">Browser</button
-              ><button aria-pressed="false" data-mode="cli">CLI</button
-              ><button aria-pressed="false" data-mode="data">Dataset</button>
+              <button aria-pressed="true" data-mode="gui">Browser GUI</button>
+              <button aria-pressed="false" data-mode="ollama">Ollama Runtime</button>
+              <button aria-pressed="false" data-mode="train">Neural Trainer</button>
+              <button aria-pressed="false" data-mode="cli">CLI Research</button>
+              <button aria-pressed="false" data-mode="colab">Colab GPU</button>
             </div>
           </div>
           <div>
@@ -133,21 +221,19 @@ cd NeuralForge
 cargo run --release --locked -- gui</code></pre>
             </div>
             <p id="tip" aria-live="polite">
-              Open http://127.0.0.1:8080/ and enter the session key shown in
-              your terminal. Press Ctrl+C to stop.
+              Open http://127.0.0.1:8080/ and enter the session key printed in your terminal. Press Ctrl+C to stop.
             </p>
           </div>
         </div>
       </section>
+
       <footer class="wrap">
-        <strong>NeuralForge</strong
-        ><a
-          href="https://github.com/aaryamanshrivastav0106/NeuralForge/blob/main/PLAN.md"
-          >Architecture ↗</a
-        ><a
-          href="https://github.com/aaryamanshrivastav0106/NeuralForge/blob/main/VERIFICATION.md"
-          >Test results ↗</a
-        >
+        <strong>NeuralForge · v0.4.0</strong>
+        <a href="https://github.com/aaryamanshrivastav0106/NeuralForge/blob/main/GUIDE.md">Guide ↗</a>
+        <a href="https://github.com/aaryamanshrivastav0106/NeuralForge/blob/main/PLAN.md">Architecture ↗</a>
+        <a href="https://github.com/aaryamanshrivastav0106/NeuralForge/blob/main/VERIFICATION.md">Verification ↗</a>
+        <a href="https://github.com/aaryamanshrivastav0106/NeuralForge/blob/main/BACKENDS.md">Backends &amp; Python ML ↗</a>
+        <a href="https://github.com/aaryamanshrivastav0106/NeuralForge/blob/main/CREDITS.md">Credits &amp; Attributions ↗</a>
       </footer>
     </main>
   </body>

@@ -36,6 +36,7 @@ def exercise(url, key, port, home):
     def request(path, code=200, data=None, auth=True, **headers):
         if auth:
             headers["Authorization"] = "Bearer "+key
+        if data is not None: headers.setdefault("Content-Type","application/json")
         req = http.Request(url+path, data=data, headers=headers)
         try:
             with http.urlopen(req, timeout=4) as res:
@@ -89,6 +90,38 @@ def exercise(url, key, port, home):
         assert request("/api/reports/"+report)["report"]["duplicate_rows"]==1
         (home/"reports"/report).write_bytes(b"changed")
         request("/api/reports/"+report,400)
+        p.uncheck("#persist")
+        for kind,selector in [("tokenizer","#chart meter"),("training","#chart canvas"),("classification","#chart table")]:
+            p.select_option("#kind",kind)
+            p.click("#sample")
+            p.click("#analyze")
+            p.wait_for_selector(selector)
+        if os.getenv("NF_LAB_SCREENSHOT"):
+            p.screenshot(path=os.environ["NF_LAB_SCREENSHOT"],full_page=True)
+        p.click("#nav-evaluate")
+        p.click("#caseSample")
+        p.click("#grade")
+        p.wait_for_selector("#graded:has-text('true')")
+        assert "1" in p.locator("#grades").inner_text()
+        p.click("#nav-bench")
+        p.check("#keepBench")
+        p.fill("#runs","2")
+        for n in range(2):
+            with p.expect_response("**/api/benchmark") as response:
+                p.click("#measure")
+            assert response.value.json()["successes"]==2
+        p.wait_for_selector("#benchout:has-text('report_id')")
+        p.click("#nav-experiments")
+        p.wait_for_selector("#base option:has-text('benchmark')",state="attached")
+        ids=[item['id'] for item in request("/api/experiments") if item['kind']=='benchmark']
+        assert len(ids)==2
+        p.select_option("#base",ids[0])
+        p.select_option("#candidate",ids[1])
+        p.click("#compare")
+        p.wait_for_selector("#differences td:has-text('median_ms')")
+        p.click("#nav-system")
+        p.click("#check")
+        p.wait_for_selector("#health:has-text('disabled')")
         p.click("#nav-settings")
         p.check("#enabled")
         p.fill("#port",str(port))
@@ -102,9 +135,10 @@ def exercise(url, key, port, home):
         assert next(iter(chat(model="local",messages=msgs,stream=True))).choices[0].delta.content=="stream"
         assert client.embeddings.create(model="local",input="text",encoding_format="float").data[0].embedding==[1,2]
         p.click("#nav-activity")
-        p.wait_for_selector("td:has-text('local')")
+        p.wait_for_selector("#activity td:has-text('local')")
+        assert p.locator("#chart table").inner_text().find("normal")>=0
         p.set_viewport_size({"width":375,"height":800})
-        for name in ("activity","play","tools","settings"):
+        for name in ("activity","play","tools","settings","experiments","system","bench","evaluate"):
             p.click("#nav-"+name)
             assert p.evaluate("document.documentElement.scrollWidth<=innerWidth"), name
         p.click("#lock")
@@ -122,7 +156,7 @@ with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer(("127.0.0.1",0),F
         sock.bind(("127.0.0.1",0))
         port=sock.getsockname()[1]
     key=secrets.token_hex(32)
-    env=dict(os.environ,NEURALFORGE_HOME=tmp,NEURALFORGE_KEY=key)
+    env=dict({k:v for k,v in os.environ.items() if not k.startswith("NEURALFORGE_")},NEURALFORGE_HOME=tmp,NEURALFORGE_KEY=key)
     proc=subprocess.Popen([os.environ["NF_BIN"],"gui","--port",str(port),"--quiet"],env=env)
     try:
         exercise("http://127.0.0.1:"+str(port),key,server.server_port,pathlib.Path(tmp))

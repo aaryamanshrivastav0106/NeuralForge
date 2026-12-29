@@ -114,7 +114,7 @@
 <ellipse rx="99.0" ry="100" transform="translate(482.9 262.2) rotate(387.7)" stroke="#8af6d0"/>
 <ellipse rx="98.8" ry="100" transform="translate(483.7 264.6) rotate(391.6)" stroke="#8af6d0"/></g></g>
 <g font-family="Arial,Helvetica,sans-serif" fill="#f8f8fd"><path d="M68 100V66l32 34V66m-21 34V88m32 12V66" stroke="#ac98ff" fill="none" stroke-width="6"/>
-<text x="136" y="91" fill="#b8aff9" font-size="17" font-weight="bold" letter-spacing="3">LOCAL AI WORKBENCH</text>
+<text x="136" y="91" fill="#b8aff9" font-size="17" font-weight="bold" letter-spacing="3">LOCAL AI WORKBENCH &amp; RUNTIME</text>
 <text x="59" y="206" font-size="93" font-weight="700" letter-spacing="-5">NeuralForge</text>
-<text x="66" y="264" font-size="26" fill="#cfccdc">One Rust binary for your terminal and browser.</text>
-<circle cx="74" cy="310" r="5" fill="#91f4c9"/><text x="91" y="316" font-family="monospace" font-size="16" fill="#9beccc">v0.1.0  /  WINDOWS PREVIEW</text></g></svg>
+<text x="66" y="264" font-size="25" fill="#cfccdc">Pure-Rust trainer, Ollama-compatible GGUF runtime &amp; 37 research tools.</text>
+<circle cx="74" cy="310" r="5" fill="#91f4c9"/><text x="91" y="316" font-family="monospace" font-size="16" fill="#9beccc">v0.4.0  /  RUST WORKBENCH + RUNTIME</text></g></svg>

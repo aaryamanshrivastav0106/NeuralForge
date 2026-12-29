@@ -13,7 +13,8 @@ class CliTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
-        self.env = {**os.environ, "NEURALFORGE_HOME": self._tmp.name}
+        self.env = {k:v for k,v in os.environ.items() if not k.startswith("NEURALFORGE_")}
+        self.env["NEURALFORGE_HOME"]=self._tmp.name
 
     def run_cli(self, *args, check=True):
         proc = subprocess.run(

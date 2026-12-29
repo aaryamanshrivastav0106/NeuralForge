@@ -1,0 +1,2 @@
+{"prompt":"Hello","expected":"Mock echo · Hello"}
+{"prompt":"Ready","expected":"mock echo · ready"}

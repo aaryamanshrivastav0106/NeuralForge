@@ -1,7 +1,6 @@
 use clap::ValueEnum;
 use serde::{Deserialize, Serialize};
 use std::{fs, path::PathBuf};
-
 #[derive(Clone, Debug, ValueEnum, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "kebab-case")]
 pub enum Mode {
@@ -56,6 +55,16 @@ pub fn home() -> PathBuf {
             .join(".neuralforge")
         })
 }
+pub fn valid_model(model: &str) -> bool {
+    !model.is_empty()
+        && model.len() <= 128
+        && model
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"-_.:/".contains(&b))
+        && !["ghp_", "github_pat_", "sk-", "gsk_", "hf_"]
+            .iter()
+            .any(|s| model.starts_with(s))
+}
 impl Config {
     pub fn validate(&self) -> Result<(), String> {
         if self.version != 1
@@ -64,11 +73,7 @@ impl Config {
             || !(1..=16).contains(&self.concurrency)
             || self.history > 1000
             || (self.enabled && self.model.is_empty())
-            || self.model.len() > 128
-            || !self
-                .model
-                .bytes()
-                .all(|b| b.is_ascii_alphanumeric() || b"-_.:/".contains(&b))
+            || (!self.model.is_empty() && !valid_model(&self.model))
         {
             return Err("Check version 1, port 1024–65535, model ID, timeout 1–300, concurrency 1–16 and history 0–1000.".into());
         }

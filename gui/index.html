@@ -17,14 +17,15 @@
           fill="none"
           stroke="#ada1ff"
           stroke-width="5"
+          aria-hidden="true"
         >
           <path d="M4 30V7l20 22V6M12 30V17m20 12V6" /></svg
         >NeuralForge
       </div>
-      <nav></nav>
+      <nav aria-label="Workspace"></nav>
       <div class="asidefoot">
-        <span class="dot"></span> Loopback only
-        <small>127.0.0.1 · v0.1.0</small>
+        <span class="dot"></span> Local gateway
+        <small>127.0.0.1 · v0.4.0</small>
       </div>
     </aside>
     <main>
@@ -80,6 +81,40 @@
                     placeholder="Write a prompt or paste text…"
                   ></textarea>
                 </label>
+                <details class="params">
+                  <summary>Request parameters</summary>
+                  <label class="check"
+                    ><input type="checkbox" id="stream-toggle" /> Stream
+                    response (SSE)</label
+                  >
+                  <label
+                    >System prompt<textarea
+                      id="system-prompt"
+                      rows="2"
+                      placeholder="Optional system instruction…"
+                    ></textarea>
+                  </label>
+                  <div class="param-row">
+                    <label
+                      >Temperature<input
+                        id="temperature"
+                        type="number"
+                        step="0.1"
+                        min="0"
+                        max="2"
+                        placeholder="default"
+                    /></label>
+                    <label
+                      >Max tokens<input
+                        id="max-tokens"
+                        type="number"
+                        step="1"
+                        min="1"
+                        max="32768"
+                        placeholder="default"
+                    /></label>
+                  </div>
+                </details>
                 <div class="row">
                   <small>Ctrl + Enter to run</small
                   ><button id="run">▷　Run request</button>
@@ -97,6 +132,7 @@
                     fill="none"
                     stroke="currentColor"
                     stroke-width="2"
+                    aria-hidden="true"
                   >
                     <path d="m60 7 47 24-47 24L13 31Z" fill="#e7e2ff" />
                     <path
@@ -113,21 +149,291 @@
             </div>
             <div class="note" id="explain"></div>
           </div>
+          <div id="models" class="page" hidden>
+            <div class="card">
+              <div class="row">
+                <h2>Local model registry</h2>
+                <div class="btn-group">
+                  <span class="badge" id="models-count">0 models</span>
+                  <button type="button" class="plain sm" id="models-reload">
+                    ↻　Reload tags
+                  </button>
+                </div>
+              </div>
+              <p>
+                Registered GGUF and TinyGPT models stored locally. Use Select to
+                chat below, Show to inspect metadata, or Delete to remove.
+              </p>
+              <div class="table">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Kind</th>
+                      <th>Arch</th>
+                      <th>Quant</th>
+                      <th>Size</th>
+                      <th>SHA-256</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="models-tbody"></tbody>
+                </table>
+              </div>
+              <p id="models-empty"></p>
+            </div>
+            <div class="grid section-gap">
+              <div class="card">
+                <div class="row">
+                  <h2>Interactive runtime chat</h2>
+                  <span class="tag">POST /api/chat</span>
+                </div>
+                <form id="native-chat-form">
+                  <label
+                    >Local model<select id="native-model"></select
+                  ></label>
+                  <label
+                    >Prompt<textarea
+                      id="native-prompt"
+                      rows="4"
+                      placeholder="Message the local model…"
+                    ></textarea>
+                  </label>
+                  <label class="check"
+                    ><input type="checkbox" id="native-stream" checked /> Stream
+                    tokens (NDJSON)</label
+                  >
+                  <div class="row">
+                    <small>Ctrl + Enter to send</small>
+                    <button id="native-send">▷　Send</button>
+                  </div>
+                </form>
+                <pre id="native-output" aria-live="polite">
+Select a local model and send a message.</pre
+                >
+                <small id="native-stats"></small>
+              </div>
+              <div class="card">
+                <div class="row">
+                  <h2>Model inspector</h2>
+                  <span class="badge" id="inspector-name">None selected</span>
+                </div>
+                <p id="inspector-empty">
+                  Click Show on a registered model to inspect its details,
+                  parameters, and Modelfile summary.
+                </p>
+                <div id="inspector-details" class="metrics"></div>
+                <div id="inspector-body" hidden>
+                  <h3>Parameters</h3>
+                  <pre id="inspector-params"></pre>
+                  <h3 class="section-gap">Modelfile</h3>
+                  <pre id="inspector-modelfile"></pre>
+                </div>
+              </div>
+            </div>
+            <div class="grid section-gap">
+              <div class="card">
+                <div class="row">
+                  <h2>Import local GGUF</h2>
+                  <span class="tag">POST /api/models/import</span>
+                </div>
+                <form id="import-gguf-form">
+                  <label
+                    >GGUF file path<input
+                      id="gguf-path"
+                      required
+                      placeholder="/path/to/model.gguf"
+                  /></label>
+                  <label
+                    >Model name<input
+                      id="gguf-name"
+                      required
+                      maxlength="128"
+                      placeholder="e.g. qwen2-0.5b-q4"
+                  /></label>
+                  <label
+                    >Default system prompt<textarea
+                      id="gguf-system"
+                      rows="2"
+                      placeholder="Optional system instruction…"
+                    ></textarea>
+                  </label>
+                  <button>Import GGUF</button>
+                  <p id="gguf-status" role="status"></p>
+                </form>
+              </div>
+              <div class="card">
+                <div class="row">
+                  <h2>Create Modelfile alias</h2>
+                  <span class="tag">POST /api/create</span>
+                </div>
+                <form id="alias-form">
+                  <label
+                    >New alias name<input
+                      id="alias-name"
+                      required
+                      maxlength="128"
+                      placeholder="e.g. coder-assistant"
+                  /></label>
+                  <label
+                    >Base model (FROM)<select id="alias-from"></select
+                  ></label>
+                  <label
+                    >System prompt<textarea
+                      id="alias-system"
+                      rows="2"
+                      placeholder="Custom system instruction…"
+                    ></textarea>
+                  </label>
+                  <label
+                    >Temperature<input
+                      id="alias-temp"
+                      type="number"
+                      step="0.05"
+                      min="0"
+                      max="2"
+                      placeholder="default (e.g. 0.7)"
+                  /></label>
+                  <button>Create alias</button>
+                  <p id="alias-status" role="status"></p>
+                </form>
+              </div>
+            </div>
+          </div>
+          <div id="train" class="page" hidden>
+            <div class="grid">
+              <div class="card">
+                <div class="row">
+                  <h2>Training configuration</h2>
+                  <span class="tag">POST /api/train</span>
+                </div>
+                <label
+                  >Architecture<select id="train-arch">
+                    <option value="gpt">TinyGPT Transformer LM</option>
+                    <option value="mlp">Multi-Layer Perceptron (MLP)</option>
+                  </select></label
+                >
+                <div class="param-row">
+                  <label
+                    >Steps<input
+                      id="train-steps"
+                      type="number"
+                      min="1"
+                      max="2000"
+                      value="120"
+                  /></label>
+                  <label
+                    >Learning rate<input
+                      id="train-lr"
+                      type="number"
+                      step="0.0001"
+                      min="0.00001"
+                      max="1"
+                      value="0.005"
+                  /></label>
+                </div>
+                <div class="param-row">
+                  <label
+                    >Layers<input
+                      id="train-layers"
+                      type="number"
+                      min="1"
+                      max="6"
+                      value="2"
+                  /></label>
+                  <label
+                    >Hidden dim<input
+                      id="train-dim"
+                      type="number"
+                      min="4"
+                      max="256"
+                      step="4"
+                      value="48"
+                  /></label>
+                </div>
+                <div class="param-row">
+                  <label
+                    >Attention heads<input
+                      id="train-heads"
+                      type="number"
+                      min="1"
+                      max="8"
+                      value="4"
+                  /></label>
+                  <label
+                    >Block size<input
+                      id="train-block"
+                      type="number"
+                      min="8"
+                      max="256"
+                      value="48"
+                  /></label>
+                </div>
+                <label
+                  >Save as model (TinyGPT)<input
+                    id="train-save-as"
+                    maxlength="128"
+                    placeholder="Optional registry name, e.g. mini-gpt"
+                /></label>
+                <label
+                  >Training corpus / JSONL dataset<textarea
+                    id="train-text"
+                    rows="8"
+                    placeholder='Paste plain text for TinyGPT or JSONL {"x":[...],"y":...} for MLP…'
+                  ></textarea>
+                </label>
+                <div class="row">
+                  <button type="button" class="plain" id="train-sample">
+                    Load sample
+                  </button>
+                  <button id="train-run">▷　Start training</button>
+                </div>
+              </div>
+              <div class="card">
+                <div class="row">
+                  <h2>Training telemetry</h2>
+                  <span class="badge" id="train-status">Ready</span>
+                </div>
+                <div id="train-metrics" class="metrics" aria-live="polite"></div>
+                <div id="train-chart"></div>
+                <h3 class="section-gap">Sample generated output</h3>
+                <pre id="train-sample-out">
+Train a TinyGPT or MLP model to view sample output.</pre
+                >
+                <h3 class="section-gap">Result JSON</h3>
+                <pre id="train-out">No training run yet.</pre>
+              </div>
+            </div>
+          </div>
           <div id="tools" class="page" hidden>
             <div class="grid">
               <div class="card">
-                <label
-                  >Analysis<select id="kind">
-                    <option value="dataset">Dataset quality</option>
-                    <option value="context">Context & words</option>
-                    <option value="evaluation">Exact-match evaluation</option>
-                    <option value="embeddings">Vector similarity</option>
-                  </select></label
+                <div class="field-header">
+                  <label class="inline-label" for="tool-search">Analysis</label>
+                  <span id="tool-count" class="badge">0 tools</span>
+                </div>
+                <input
+                  id="tool-search"
+                  type="search"
+                  autocomplete="off"
+                  placeholder="Search tools… (Ctrl+K)"
+                  aria-label="Filter analysis tools"
+                />
+                <label class="compact-top"
+                  ><span class="sr-only">Select analysis tool</span
+                  ><select id="kind"></select
+                ></label>
+                <p id="help"></p>
+                <label class="upload"
+                  >Import UTF-8 file<input
+                    id="import"
+                    type="file"
+                    accept=".json,.jsonl,.txt,.ndjson" /></label
                 ><label
                   >Source text<textarea id="source" rows="11"></textarea></label
-                ><label
+                ><label class="check"
                   ><input type="checkbox" id="persist" /> Save report locally,
-                  including any word preview</label
+                  without the word preview</label
                 >
                 <div class="row">
                   <button class="plain" id="sample">Load example</button
@@ -135,18 +441,143 @@
                 </div>
               </div>
               <div class="card">
-                <h2>Report</h2>
+                <div class="row">
+                  <h2>Report</h2>
+                  <div class="btn-group">
+                    <button id="copy-report" disabled class="plain">
+                      Copy JSON
+                    </button>
+                    <button id="download" disabled class="plain">
+                      Export JSON
+                    </button>
+                  </div>
+                </div>
+                <div id="summary" class="metrics" aria-live="polite"></div>
+                <div id="chart"></div>
                 <label>Saved reports<select id="reports"></select></label>
                 <pre id="report">Choose an analysis and run it locally.</pre>
               </div>
             </div>
           </div>
-          <div id="activity" class="page" hidden>
-            <div id="stats"></div>
+          <div id="bench" class="page" hidden>
+            <div class="grid">
+              <div class="card">
+                <h2>Latency benchmark</h2>
+                <label>Local target<select id="target"></select></label
+                ><label
+                  >Requests<input
+                    id="runs"
+                    type="number"
+                    value="5"
+                    min="1"
+                    max="20"
+                /></label>
+                <label class="check"
+                  ><input id="keepBench" type="checkbox" /> Save run to
+                  Experiments</label
+                >
+                <p>
+                  Sequential chat requests with a fixed prompt of “Reply with
+                  OK”. Timing includes local history writes. Cloud targets are
+                  excluded.
+                </p>
+                <div class="row">
+                  <button id="measure">Run benchmark</button
+                  ><button id="abort" class="plain" hidden>Cancel</button>
+                </div>
+              </div>
+              <div class="card">
+                <h2>Run summary</h2>
+                <div id="meters" class="metrics"></div>
+                <pre id="benchout" aria-live="polite">
+Run a benchmark to see results.</pre
+                >
+              </div>
+            </div>
+          </div>
+          <div id="evaluate" class="page" hidden>
+            <div class="grid">
+              <div class="card">
+                <h2>Batch evaluation</h2>
+                <p>
+                  Send 1–20 test prompts to the selected offline mock or local
+                  server. Only scores and timings are retained when you save.
+                </p>
+                <label>Target<select id="evalmodel"></select></label>
+                <label
+                  >JSON Lines<textarea id="cases" rows="8"></textarea>
+                </label>
+                <label class="check"
+                  ><input type="checkbox" id="saveeval" /> Save to
+                  Experiments</label
+                >
+                <div class="row">
+                  <button id="caseSample" class="plain">Load example</button
+                  ><button id="grade">Evaluate</button>
+                </div>
+              </div>
+              <div class="card">
+                <h2>Evaluation results</h2>
+                <div id="grades" class="metrics"></div>
+                <pre id="graded" aria-live="polite">
+Run a dataset to compare expected and actual answers.</pre
+                >
+              </div>
+            </div>
+          </div>
+          <div id="experiments" class="page" hidden>
             <div class="card">
               <div class="row">
+                <h2>Saved analyses</h2>
+                <button class="plain" id="reload-runs">Refresh</button>
+              </div>
+              <p>
+                Choose two reports to compare their numeric measurements.
+                Matching input hashes indicate the same source data.
+              </p>
+              <div class="grid">
+                <label>Baseline<select id="base"></select></label
+                ><label>Candidate<select id="candidate"></select></label>
+              </div>
+              <button id="compare">Compare reports</button>
+              <p id="match" role="status"></p>
+              <div id="differences" class="table"></div>
+            </div>
+          </div>
+          <div id="system" class="page" hidden>
+            <div class="grid">
+              <div class="card">
+                <h2>Runtime</h2>
+                <div id="machine" class="metrics"></div>
+                <pre id="runtime"></pre>
+              </div>
+              <div class="card">
+                <h2>Gateway diagnostics</h2>
+                <p>
+                  Test model discovery on the saved local server. Cloud services
+                  are never probed here.
+                </p>
+                <button id="check">Check health</button>
+                <pre id="health"></pre>
+              </div>
+            </div>
+          </div>
+          <div id="activity" class="page" hidden>
+            <div id="stats"></div>
+            <div class="card section-gap" id="route-stats-card">
+              <div class="row">
+                <h2>Per-route telemetry</h2>
+                <span class="badge" id="route-stats-meta">Summary</span>
+              </div>
+              <div id="route-stats" class="table"></div>
+            </div>
+            <div class="card section-gap">
+              <div class="row">
                 <h2>Request history</h2>
-                <button class="plain" id="export">Export JSON</button>
+                <div class="btn-group">
+                  <button class="plain" id="clear-usage">Clear history</button>
+                  <button class="plain" id="export">Export JSON</button>
+                </div>
               </div>
               <div class="table">
                 <table>
@@ -174,7 +605,7 @@
                   <p>
                     Connect a trusted OpenAI-compatible server on 127.0.0.1.
                   </p>
-                  <label
+                  <label class="check"
                     ><input type="checkbox" id="enabled" /> Enable local
                     alias</label
                   ><label
@@ -200,6 +631,8 @@
                     Check saved provider
                   </button>
                   <pre id="found"></pre>
+                  <h2 class="section-gap">Available routes</h2>
+                  <div id="inventory"></div>
                 </div>
                 <div class="card">
                   <h2>Preferences</h2>
@@ -219,8 +652,10 @@
                     </select></label
                   >
                   <p>
-                    This build has no cloud routes. All policies stay on this
-                    computer.
+                    Cloud aliases require environment configuration. Free only
+                    permits OpenRouter :free variants or providers explicitly
+                    marked free. Allow paid fallback permits billable routes.
+                    Only auto follows the configured chain.
                   </p>
                   <label
                     >History limit (0 disables recording)<input
@@ -234,9 +669,21 @@
                 </div>
               </div>
             </form>
+            <div class="card section-gap" id="provider-directory-card">
+              <div class="row">
+                <h2>Free &amp; Open LLM API Directory</h2>
+                <span class="tag">ENV ONLY</span>
+              </div>
+              <p>
+                Supported local and OpenAI-compatible endpoints. Configure API
+                keys and model IDs in your shell environment; secrets are never
+                stored or displayed here.
+              </p>
+              <div id="provider-directory" class="provider-grid"></div>
+            </div>
           </div>
         </section>
-        <div role="alert" hidden id="error"></div>
+        <div role="alert" hidden id="error" tabindex="-1"></div>
       </div>
     </main>
   </body>

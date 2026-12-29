@@ -1,6 +1,45 @@
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
+pub const TOOLS: &[&str] = &[
+    "classification",
+    "regression",
+    "split",
+    "neighbors",
+    "retrieval",
+    "embedding-diff",
+    "dataset",
+    "context",
+    "evaluation",
+    "embeddings",
+    "tokenizer",
+    "prompt-suite",
+    "cluster",
+    "training",
+    "distill",
+    "manifest",
+    "fusion",
+    "pipeline",
+    "calibration",
+    "roc-pr",
+    "significance",
+    "text-metrics",
+    "rag-eval",
+    "json-schema",
+    "prompt-diff",
+    "dedup",
+    "contamination",
+    "pii-safety",
+    "bm25",
+    "chunking",
+    "text-stats",
+    "vram",
+    "lora",
+    "scaling",
+    "quant-compare",
+    "hpo",
+    "trace",
+];
 const MAX_INPUT_BYTES: usize = 256 * 1024;
 const MAX_DATASET_COLUMNS: usize = 64;
 
@@ -9,11 +48,22 @@ pub fn analyze(kind: &str, text: &str) -> Result<serde_json::Value, String> {
         return Err(format!("input exceeds maximum of {MAX_INPUT_BYTES} bytes"));
     }
     match kind {
+        "classification" | "regression" | "neighbors" | "retrieval" | "embedding-diff"
+        | "split" => crate::research::analyze(kind, text),
         "dataset" => analyze_dataset(text),
         "context" => analyze_context(text),
         "evaluation" => analyze_evaluation(text),
         "embeddings" => analyze_embeddings(text),
-        _ => Err("unsupported analysis kind".into()),
+        "prompt-suite" | "training" | "cluster" | "distill" => crate::lab::analyze(kind, text),
+        "calibration" | "roc-pr" | "significance" | "text-metrics" | "rag-eval" | "json-schema"
+        | "prompt-diff" => crate::stats_eval::analyze(kind, text),
+        "dedup" | "contamination" | "pii-safety" | "bm25" | "chunking" | "text-stats" => {
+            crate::data_safety::analyze(kind, text)
+        }
+        "vram" | "lora" | "scaling" | "quant-compare" | "hpo" | "trace" => {
+            crate::model_ops::analyze(kind, text)
+        }
+        _ => crate::workflows::analyze(kind, text),
     }
 }
 

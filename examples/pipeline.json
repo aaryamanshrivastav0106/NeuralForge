@@ -1,0 +1,1 @@
+{"steps":["dataset","evaluation","classification"],"input":"{\"expected\":\"red\",\"actual\":\"red\"}\n{\"expected\":\"blue\",\"actual\":\"red\"}"}
